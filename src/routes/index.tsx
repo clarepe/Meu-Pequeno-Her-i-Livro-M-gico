@@ -174,7 +174,7 @@ function Hero() {
             Livros personalizados para crianças
           </div>
           <h1 className="text-balance mt-6 font-display text-5xl font-bold leading-[1.04] tracking-tight text-secondary sm:text-6xl lg:text-[4.25rem]">
-            O seu pequeno é o <span className="text-primary">herói</span> desta história.
+            Toda criança merece uma <span className="text-primary">história só dela.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
             Nome na capa, personagem inspirado na criança e uma aventura cheia de carinho para ler em família e guardar para sempre.
@@ -227,8 +227,8 @@ function Hero() {
           </div>
           <div className="storybook-shadow overflow-hidden rounded-[2rem] border-8 border-card bg-card lg:rotate-1">
             <img
-              src="/images/hero-leitura-magica.webp"
-              alt="Menina lendo um livro mágico cercada por animais e estrelas"
+              src="/images/hero.svg"
+              alt="Livro mágico com estrelas e planetas"
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
             />
@@ -285,13 +285,13 @@ function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Escolha uma aventura</p>
           <h2 className="text-balance mt-3 font-display text-4xl font-bold text-secondary sm:text-5xl">
-            Qual mundo combina com a imaginação do seu pequeno?
+            Dez mundos. Infinitas aventuras.
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Cada história é preparada com o nome da criança e uma dedicatória escolhida por você.
           </p>
         </div>
-        <div className="mt-12 grid gap-7 md:grid-cols-3">
+        <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {books.map((book) => (
             <BookCard key={book.id} book={book} onChoose={onChoose} />
           ))}
