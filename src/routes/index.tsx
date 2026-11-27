@@ -25,13 +25,13 @@ import { createWhatsAppOrderUrl, WHATSAPP_CONTACT_URL } from "@/lib/order";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Livros personalizados para crianças | Meu Pequeno Herói" },
+      { title: "Livros personalizados para crianças | Meu Pequeno Sonhador" },
       {
         name: "description",
         content:
           "Crie um livro digital com o nome e a dedicação da criança. Escolha a aventura e peça pelo WhatsApp a partir de R$ 29,90.",
       },
-      { property: "og:title", content: "Meu Pequeno Herói | Livros personalizados" },
+      { property: "og:title", content: "Meu Pequeno Sonhador | Livros personalizados" },
       {
         property: "og:description",
         content: "A criança que você ama como protagonista de uma história única.",
@@ -74,14 +74,14 @@ const faqs = [
 
 function Brand() {
   return (
-    <a href="#inicio" className="group flex shrink-0 items-center gap-3" aria-label="Meu Pequeno Herói, início">
+    <a href="#inicio" className="group flex shrink-0 items-center gap-3" aria-label="Meu Pequeno Sonhador, início">
       <span className="relative flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform group-hover:-rotate-3">
         <BookOpen className="size-6" strokeWidth={1.8} />
         <Sparkles className="absolute -right-1 -top-1 size-4 text-gold" fill="currentColor" />
       </span>
       <span className="leading-none">
         <span className="block font-display text-xl font-bold tracking-tight text-secondary sm:text-2xl">
-          Meu Pequeno Herói
+          Meu Pequeno Sonhador
         </span>
         <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
           histórias para chamar de suas
@@ -362,7 +362,7 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
           <img src={book.image} alt="" className="aspect-[4/5] w-full object-cover" />
           <div className="cover-shade absolute inset-0" />
           <div className="absolute inset-x-0 bottom-0 p-7 text-center text-secondary-foreground">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Herói apresenta</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Sonhador apresenta</p>
             <p className="text-balance mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
               {childName.trim() || "Seu pequeno"}
             </p>
@@ -570,7 +570,7 @@ function Footer() {
           </nav>
         </div>
         <div className="border-t border-border/70 px-5 py-5 text-center text-xs text-muted-foreground">
-          © 2026 Meu Pequeno Herói. Histórias feitas com carinho no Brasil.
+          © 2026 Meu Pequeno Sonhador. Histórias feitas com carinho no Brasil.
         </div>
       </div>
     </footer>
