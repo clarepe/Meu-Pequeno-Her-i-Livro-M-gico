@@ -58,7 +58,7 @@ const faqs = [
   {
     question: "A criança aparece nas ilustrações?",
     answer:
-      "Sim. Durante o atendimento, você envia uma foto de referência e as características da criança para orientar a criação do personagem.",
+      "Durante o atendimento, você envia fotografias autorizadas para nossa equipe preparar as montagens personalizadas. O estilo e o acabamento são combinados antes do pedido.",
   },
   {
     question: "Posso escrever uma dedicatória?",
@@ -158,7 +158,7 @@ function Header() {
 function Hero() {
   const features = [
     { icon: FileText, text: "Livro digital em PDF" },
-    { icon: ImageIcon, text: "Ilustrações com a criança" },
+    { icon: ImageIcon, text: "Montagens com fotos da criança" },
     { icon: Heart, text: "Nome e dedicatória" },
     { icon: Gift, text: "Um presente para guardar" },
   ];
@@ -177,7 +177,7 @@ function Hero() {
             Toda criança merece uma <span className="text-primary">história só dela.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-            Nome na capa, personagem inspirado na criança e uma aventura cheia de carinho para ler em família e guardar para sempre.
+            Nome na capa, fotografias personalizadas e uma aventura cheia de carinho para ler em família e guardar para sempre.
           </p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {features.map(({ icon: Icon, text }) => (
@@ -227,8 +227,8 @@ function Hero() {
           </div>
           <div className="storybook-shadow overflow-hidden rounded-[2rem] border-8 border-card bg-card lg:rotate-1">
             <img
-              src="/images/hero.svg"
-              alt="Livro mágico com estrelas e planetas"
+              src="/images/capa-castelo.svg"
+              alt="Ilustração de um reino encantado com uma pequena princesa"
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
             />
