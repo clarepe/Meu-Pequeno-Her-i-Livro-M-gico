@@ -17,7 +17,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useState, type FormEvent, type SyntheticEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { BOOK_PRICE, books, type Book } from "@/data/books";
 import { createWhatsAppOrderUrl, WHATSAPP_CONTACT_URL } from "@/lib/order";
@@ -248,20 +248,12 @@ function Hero() {
   );
 }
 
-const illustratedBooks = new Set(["biblia", "castelo", "heroi", "maes", "pais", "natal"]);
-function coverSource(book: Book) {
-  return illustratedBooks.has(book.id) ? `/images/capa-${book.id}.webp` : book.image;
-}
-function coverFallback(event: SyntheticEvent<HTMLImageElement>, book: Book) {
-  if (event.currentTarget.getAttribute("src") !== book.image) event.currentTarget.src = book.image;
-}
-
 function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => void }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
       <div className="relative overflow-hidden">
         <img
-          src={coverSource(book)} onError={(event) => coverFallback(event, book)}
+          src={book.image}
           alt={book.imageAlt}
           className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
           loading="lazy"
@@ -289,7 +281,7 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
 function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
   const [category, setCategory] = useState("Todos");
   const categories = ["Todos", ...new Set(books.map(b => b.category))];
-  const visible = books.filter(b => category === "Todos" || b.category === category).sort((a,b) => Number(illustratedBooks.has(b.id)) - Number(illustratedBooks.has(a.id)));
+  const visible = books.filter(b => category === "Todos" || b.category === category);
   return (
     <section id="livros" className="border-y border-border/60 bg-card py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
@@ -371,7 +363,7 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
       <p className="mb-4 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Sua capa ganha vida aqui</p>
       <div className="storybook-shadow mx-auto max-w-md overflow-hidden rounded-[1.75rem] border-[7px] border-card bg-card">
         <div className="relative">
-          <img src={coverSource(book)} onError={(event) => coverFallback(event, book)} alt="" className="aspect-[4/5] w-full object-cover" />
+          <img src={book.image} alt="" className="aspect-[4/5] w-full object-cover" />
           <div className="cover-shade absolute inset-0" />
           <div className="absolute inset-x-0 bottom-0 p-7 text-center text-secondary-foreground">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Sonhador apresenta</p>
@@ -474,7 +466,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
                       onChange={() => onSelect(book.id)}
                       className="sr-only"
                     />
-                    <img src={coverSource(book)} onError={(event) => coverFallback(event, book)} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
+                    <img src={book.image} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
                     <span className="text-sm font-extrabold leading-snug text-secondary">{book.title}</span>
                     {selectedId === book.id && (
                       <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
