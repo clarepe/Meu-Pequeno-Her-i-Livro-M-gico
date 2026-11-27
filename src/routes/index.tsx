@@ -17,7 +17,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type SyntheticEvent } from "react";
 
 import { BOOK_PRICE, books, type Book } from "@/data/books";
 import { createWhatsAppOrderUrl, WHATSAPP_CONTACT_URL } from "@/lib/order";
@@ -248,27 +248,35 @@ function Hero() {
   );
 }
 
+const illustratedBooks = new Set(["biblia", "castelo", "heroi", "maes", "pais", "natal"]);
+function coverSource(book: Book) {
+  return illustratedBooks.has(book.id) ? `/images/capa-${book.id}.webp` : book.image;
+}
+function coverFallback(event: SyntheticEvent<HTMLImageElement>, book: Book) {
+  if (event.currentTarget.getAttribute("src") !== book.image) event.currentTarget.src = book.image;
+}
+
 function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => void }) {
   return (
-    <article className="group overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
       <div className="relative overflow-hidden">
         <img
-          src={book.image}
+          src={coverSource(book)} onError={(event) => coverFallback(event, book)}
           alt={book.imageAlt}
-          className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
+          className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
           loading="lazy"
         />
         <span className="absolute left-4 top-4 rounded-full bg-card/95 px-3 py-1.5 text-xs font-extrabold text-secondary shadow-sm">
           {book.ageRange}
         </span>
       </div>
-      <div className="p-6">
+      <div className="flex flex-1 flex-col p-6">
         <h3 className="font-display text-2xl font-bold text-secondary">{book.title}</h3>
-        <p className="mt-2 min-h-12 leading-relaxed text-muted-foreground">{book.description}</p>
+        <p className="mt-2 mb-5 min-h-12 leading-relaxed text-muted-foreground">{book.description}</p>
         <button
           type="button"
           onClick={() => onChoose(book.id)}
-          className="mt-5 inline-flex w-full items-center justify-between rounded-full border border-primary/30 px-5 py-3 text-sm font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="mt-auto inline-flex w-full items-center justify-between rounded-full border border-primary/30 px-5 py-3 text-sm font-extrabold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           Personalizar esta história
           <ArrowRight className="size-4" />
@@ -281,7 +289,7 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
 function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
   const [category, setCategory] = useState("Todos");
   const categories = ["Todos", ...new Set(books.map(b => b.category))];
-  const visible = books.filter(b => category === "Todos" || b.category === category);
+  const visible = books.filter(b => category === "Todos" || b.category === category).sort((a,b) => Number(illustratedBooks.has(b.id)) - Number(illustratedBooks.has(a.id)));
   return (
     <section id="livros" className="border-y border-border/60 bg-card py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
@@ -295,7 +303,7 @@ function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
           </p>
         </div>
         <div className="mt-8 flex flex-wrap justify-center gap-2" aria-label="Coleções">{categories.map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={`rounded-full px-4 py-2 text-sm font-bold border ${category === c ? "bg-primary text-primary-foreground" : "bg-background text-secondary"}`}>{c}</button>)}</div>
-        <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((book) => (
             <BookCard key={book.id} book={book} onChoose={onChoose} />
           ))}
@@ -363,7 +371,7 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
       <p className="mb-4 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Sua capa ganha vida aqui</p>
       <div className="storybook-shadow mx-auto max-w-md overflow-hidden rounded-[1.75rem] border-[7px] border-card bg-card">
         <div className="relative">
-          <img src={book.image} alt="" className="aspect-[4/5] w-full object-cover" />
+          <img src={coverSource(book)} onError={(event) => coverFallback(event, book)} alt="" className="aspect-[4/5] w-full object-cover" />
           <div className="cover-shade absolute inset-0" />
           <div className="absolute inset-x-0 bottom-0 p-7 text-center text-secondary-foreground">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Sonhador apresenta</p>
@@ -466,7 +474,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
                       onChange={() => onSelect(book.id)}
                       className="sr-only"
                     />
-                    <img src={book.image} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
+                    <img src={coverSource(book)} onError={(event) => coverFallback(event, book)} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
                     <span className="text-sm font-extrabold leading-snug text-secondary">{book.title}</span>
                     {selectedId === book.id && (
                       <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
