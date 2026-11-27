@@ -81,13 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Meu Pequeno Herói | Livros infantis personalizados" },
+      { title: "Meu Pequeno Sonhador | Livros infantis personalizados" },
       {
         name: "description",
         content: "Livros digitais personalizados em que cada criança é a protagonista da própria história.",
       },
-      { name: "author", content: "Meu Pequeno Herói" },
-      { property: "og:title", content: "Meu Pequeno Herói" },
+      { name: "author", content: "Meu Pequeno Sonhador" },
+      { property: "og:title", content: "Meu Pequeno Sonhador" },
       {
         property: "og:description",
         content: "Histórias únicas para ler, presentear e guardar para sempre.",
