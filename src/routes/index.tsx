@@ -249,6 +249,7 @@ function Hero() {
 }
 
 function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => void }) {
+  const [showSample, setShowSample] = useState(false);
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
       <div className="relative overflow-hidden">
@@ -273,6 +274,8 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
           Personalizar esta história
           <ArrowRight className="size-4" />
         </button>
+        <button type="button" className="mt-3 text-sm font-bold text-primary underline underline-offset-4" aria-expanded={showSample} onClick={() => setShowSample(v => !v)}>{showSample ? "Fechar amostra" : "Ver amostra do modelo"}</button>
+        {showSample && <div className="mt-4 rounded-2xl border border-border bg-card p-3"><p className="mb-2 text-xs font-bold">Amostra de composição • imagens ilustrativas</p><div className="grid grid-cols-2 gap-2"><img src={book.image} alt="Referência de retrato único" className="aspect-square w-full rounded-xl object-cover"/><div className="grid grid-cols-2 gap-1 rounded-xl bg-background p-1"><img src={book.image} alt="Primeiro espaço de foto" className="h-full w-full rounded-md object-cover"/><img src={book.image} alt="Segundo espaço de foto" className="h-full w-full rounded-md object-cover"/></div></div><p className="mt-2 text-xs text-muted-foreground">Nossa equipe troca as imagens de referência pelas fotos autorizadas e finaliza seu livro.</p></div>}
       </div>
     </article>
   );
