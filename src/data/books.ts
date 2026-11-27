@@ -1,4 +1,4 @@
-export type Book = { id:string; title:string; coverSuffix:string; description:string; ageRange:string; image:string; imageAlt:string; };
+export type Book = { id:string; category:string; title:string; coverSuffix:string; description:string; ageRange:string; image:string; imageAlt:string; };
 export const BOOK_PRICE = "R$ 29,90";
 export const books: Book[] = [
   {
@@ -7,8 +7,9 @@ export const books: Book[] = [
     "coverSuffix": "além das estrelas",
     "description": "Uma viagem espacial sobre coragem e amizade.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/espaco.svg",
-    "imageAlt": "Capa ilustrativa: Além das Estrelas"
+    "image": "/images/cena-espaco.svg",
+    "imageAlt": "Capa ilustrativa: Além das Estrelas",
+    "category": "Aventuras"
   },
   {
     "id": "dinossauros",
@@ -16,8 +17,9 @@ export const books: Book[] = [
     "coverSuffix": "no vale dos dinossauros",
     "description": "Uma aventura entre gigantes pré-históricos.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/dinossauros.svg",
-    "imageAlt": "Capa ilustrativa: O Vale dos Dinossauros"
+    "image": "/images/cena-dinossauros.svg",
+    "imageAlt": "Capa ilustrativa: O Vale dos Dinossauros",
+    "category": "Aventuras"
   },
   {
     "id": "oceano",
@@ -25,8 +27,9 @@ export const books: Book[] = [
     "coverSuffix": "no reino do oceano",
     "description": "Descubra a magia e os amigos do fundo do mar.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/oceano.svg",
-    "imageAlt": "Capa ilustrativa: O Reino do Oceano"
+    "image": "/images/cena-oceano.svg",
+    "imageAlt": "Capa ilustrativa: O Reino do Oceano",
+    "category": "Aventuras"
   },
   {
     "id": "floresta",
@@ -34,8 +37,9 @@ export const books: Book[] = [
     "coverSuffix": "na floresta dos segredos",
     "description": "Uma missão de amizade entre animais falantes.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/floresta.svg",
-    "imageAlt": "Capa ilustrativa: A Floresta dos Segredos"
+    "image": "/images/cena-floresta.svg",
+    "imageAlt": "Capa ilustrativa: A Floresta dos Segredos",
+    "category": "Animais"
   },
   {
     "id": "castelo",
@@ -43,8 +47,9 @@ export const books: Book[] = [
     "coverSuffix": "no castelo das nuvens",
     "description": "Um reino onde a gentileza é o maior poder.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/castelo.svg",
-    "imageAlt": "Capa ilustrativa: O Castelo das Nuvens"
+    "image": "/images/cena-castelo.svg",
+    "imageAlt": "Capa ilustrativa: O Castelo das Nuvens",
+    "category": "Princesas"
   },
   {
     "id": "heroi",
@@ -52,8 +57,9 @@ export const books: Book[] = [
     "coverSuffix": "na liga da coragem",
     "description": "Superpoderes, solidariedade e imaginação.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/heroi.svg",
-    "imageAlt": "Capa ilustrativa: A Liga da Coragem"
+    "image": "/images/cena-heroi.svg",
+    "imageAlt": "Capa ilustrativa: A Liga da Coragem",
+    "category": "Heróis"
   },
   {
     "id": "futebol",
@@ -61,8 +67,9 @@ export const books: Book[] = [
     "coverSuffix": "no gol dos sonhos",
     "description": "Uma história de equipe e perseverança.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/futebol.svg",
-    "imageAlt": "Capa ilustrativa: O Gol dos Sonhos"
+    "image": "/images/cena-futebol.svg",
+    "imageAlt": "Capa ilustrativa: O Gol dos Sonhos",
+    "category": "Esportes"
   },
   {
     "id": "biblia",
@@ -70,8 +77,9 @@ export const books: Book[] = [
     "coverSuffix": "na arca da esperança",
     "description": "Inspirada na história de Noé e no cuidado com os animais.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/biblia.svg",
-    "imageAlt": "Capa ilustrativa: A Arca da Esperança"
+    "image": "/images/cena-biblia.svg",
+    "imageAlt": "Capa ilustrativa: A Arca da Esperança",
+    "category": "Cristão"
   },
   {
     "id": "fazenda",
@@ -79,8 +87,9 @@ export const books: Book[] = [
     "coverSuffix": "na fazenda encantada",
     "description": "Descobertas com animais e pequenas responsabilidades.",
     "ageRange": "2 a 6 anos",
-    "image": "/images/fazenda.svg",
-    "imageAlt": "Capa ilustrativa: Um Dia na Fazenda"
+    "image": "/images/cena-fazenda.svg",
+    "imageAlt": "Capa ilustrativa: Um Dia na Fazenda",
+    "category": "Animais"
   },
   {
     "id": "musica",
@@ -88,7 +97,58 @@ export const books: Book[] = [
     "coverSuffix": "na orquestra da alegria",
     "description": "Descubra talentos, sons e novas amizades.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/musica.svg",
-    "imageAlt": "Capa ilustrativa: A Orquestra da Alegria"
+    "image": "/images/cena-musica.svg",
+    "imageAlt": "Capa ilustrativa: A Orquestra da Alegria",
+    "category": "Educação"
+  },
+  {
+    "id": "maes",
+    "title": "Mamãe, Minha Super-Heroína",
+    "category": "Dia das Mães",
+    "description": "Uma homenagem cheia de carinho e gratidão.",
+    "coverSuffix": "Mamãe, Minha Super-Heroína",
+    "ageRange": "3 a 10 anos",
+    "image": "/images/cena-maes.svg",
+    "imageAlt": "Ilustração: Mamãe, Minha Super-Heroína"
+  },
+  {
+    "id": "pais",
+    "title": "Meu Pai, Meu Companheiro",
+    "category": "Dia dos Pais",
+    "description": "Uma aventura para celebrar momentos juntos.",
+    "coverSuffix": "Meu Pai, Meu Companheiro",
+    "ageRange": "3 a 10 anos",
+    "image": "/images/cena-pais.svg",
+    "imageAlt": "Ilustração: Meu Pai, Meu Companheiro"
+  },
+  {
+    "id": "natal",
+    "title": "Uma Noite de Natal",
+    "category": "Natal",
+    "description": "Uma noite de união, alegria e esperança.",
+    "coverSuffix": "Uma Noite de Natal",
+    "ageRange": "3 a 10 anos",
+    "image": "/images/cena-natal.svg",
+    "imageAlt": "Ilustração: Uma Noite de Natal"
+  },
+  {
+    "id": "aniversario",
+    "title": "Meu Aniversário Mágico",
+    "category": "Aniversário",
+    "description": "Um dia especial para celebrar a vida.",
+    "coverSuffix": "Meu Aniversário Mágico",
+    "ageRange": "3 a 10 anos",
+    "image": "/images/cena-aniversario.svg",
+    "imageAlt": "Ilustração: Meu Aniversário Mágico"
+  },
+  {
+    "id": "familia",
+    "title": "O Tesouro da Nossa Família",
+    "category": "Família",
+    "description": "Memórias e descobertas com quem amamos.",
+    "coverSuffix": "O Tesouro da Nossa Família",
+    "ageRange": "3 a 10 anos",
+    "image": "/images/cena-familia.svg",
+    "imageAlt": "Ilustração: O Tesouro da Nossa Família"
   }
 ];
