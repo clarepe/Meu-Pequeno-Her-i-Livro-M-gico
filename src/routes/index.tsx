@@ -279,20 +279,24 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
 }
 
 function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
+  const [category, setCategory] = useState("Todos");
+  const categories = ["Todos", ...new Set(books.map(b => b.category))];
+  const visible = books.filter(b => category === "Todos" || b.category === category);
   return (
     <section id="livros" className="border-y border-border/60 bg-card py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Escolha uma aventura</p>
           <h2 className="text-balance mt-3 font-display text-4xl font-bold text-secondary sm:text-5xl">
-            Dez mundos. Infinitas aventuras.
+            Um universo de histórias para sonhar.
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Cada história é preparada com o nome da criança e uma dedicatória escolhida por você.
           </p>
         </div>
-        <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {books.map((book) => (
+        <div className="mt-8 flex flex-wrap justify-center gap-2" aria-label="Coleções">{categories.map(c => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={`rounded-full px-4 py-2 text-sm font-bold border ${category === c ? "bg-primary text-primary-foreground" : "bg-background text-secondary"}`}>{c}</button>)}</div>
+        <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {visible.map((book) => (
             <BookCard key={book.id} book={book} onChoose={onChoose} />
           ))}
         </div>
