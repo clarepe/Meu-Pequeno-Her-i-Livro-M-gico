@@ -1,6 +1,6 @@
 export type Book = { id:string; category:string; title:string; coverSuffix:string; description:string; ageRange:string; image:string; imageAlt:string; };
 export const BOOK_PRICE = "R$ 29,90";
-export const books: Book[] = [
+export const allBooks: Book[] = [
   {
     "id": "espaco",
     "title": "Além das Estrelas",
@@ -47,7 +47,7 @@ export const books: Book[] = [
     "coverSuffix": "no castelo das nuvens",
     "description": "Um reino onde a gentileza é o maior poder.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-castelo.svg",
+    "image": "/images/capa-castelo.svg",
     "imageAlt": "Capa ilustrativa: O Castelo das Nuvens",
     "category": "Princesas"
   },
@@ -57,7 +57,7 @@ export const books: Book[] = [
     "coverSuffix": "na liga da coragem",
     "description": "Superpoderes, solidariedade e imaginação.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-heroi.svg",
+    "image": "/images/capa-heroi.svg",
     "imageAlt": "Capa ilustrativa: A Liga da Coragem",
     "category": "Heróis"
   },
@@ -77,7 +77,7 @@ export const books: Book[] = [
     "coverSuffix": "na arca da esperança",
     "description": "Inspirada na história de Noé e no cuidado com os animais.",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-biblia.svg",
+    "image": "/images/capa-biblia.svg",
     "imageAlt": "Capa ilustrativa: A Arca da Esperança",
     "category": "Cristão"
   },
@@ -108,7 +108,7 @@ export const books: Book[] = [
     "description": "Uma homenagem cheia de carinho e gratidão.",
     "coverSuffix": "Mamãe, Minha Super-Heroína",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-maes.svg",
+    "image": "/images/capa-maes.svg",
     "imageAlt": "Ilustração: Mamãe, Minha Super-Heroína"
   },
   {
@@ -118,7 +118,7 @@ export const books: Book[] = [
     "description": "Uma aventura para celebrar momentos juntos.",
     "coverSuffix": "Meu Pai, Meu Companheiro",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-pais.svg",
+    "image": "/images/capa-pais.svg",
     "imageAlt": "Ilustração: Meu Pai, Meu Companheiro"
   },
   {
@@ -128,7 +128,7 @@ export const books: Book[] = [
     "description": "Uma noite de união, alegria e esperança.",
     "coverSuffix": "Uma Noite de Natal",
     "ageRange": "3 a 10 anos",
-    "image": "/images/cena-natal.svg",
+    "image": "/images/capa-natal.svg",
     "imageAlt": "Ilustração: Uma Noite de Natal"
   },
   {
@@ -152,3 +152,6 @@ export const books: Book[] = [
     "imageAlt": "Ilustração: O Tesouro da Nossa Família"
   }
 ];
+
+// Apenas livros com capas ilustradas completas são apresentados na vitrine pública.
+export const books = allBooks.filter(book => ["biblia","castelo","heroi","maes","pais","natal"].includes(book.id));
