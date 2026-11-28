@@ -16,15 +16,15 @@ export type OrderDetails = {
 export function createWhatsAppOrderUrl(order: OrderDetails) {
   const ageLabel = `${order.age} ${order.age === "1" ? "ano" : "anos"}`;
   const lines = [
-    "Olá! Gostaria de fazer um pedido do *Meu Pequeno Herói — Livro Mágico*!",
+    "Olá! Gostaria de encomendar um livro personalizado do Meu Pequeno Herói — Livro Mágico ✨",
     "",
     `*Nome da criança na capa:* ${order.childName.trim()}`,
-    `*Idade selecionada:* ${ageLabel}`,
+    `*Idade:* ${ageLabel}`,
     `*História escolhida:* ${order.bookTitle}`,
-    `*Dedicatória da primeira página:* ${order.dedication?.trim() || "Não informada"}`,
-    `*Produto e Valor:* Livro Digital Personalizado — ${BOOK_PRICE}`,
+    `*Dedicatória da 1ª página:* ${order.dedication?.trim() || "Sem dedicatória"}`,
+    `*Valor do livro digital:* ${BOOK_PRICE}`,
     "",
-    "📸 Estou enviando abaixo a foto de referência da criança para a criação do personagem!",
+    "📸 Estou enviando logo abaixo a foto de referência da criança para a criação do personagem!",
   ];
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
