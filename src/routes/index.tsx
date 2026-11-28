@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -227,7 +228,7 @@ function Hero() {
           </div>
           <div className="storybook-shadow overflow-hidden rounded-[2rem] border-8 border-card bg-card lg:rotate-1">
             <img
-              src="/images/hero-leitura-magica.svg"
+              src={sitePath("/images/hero-leitura-magica.svg")}
               alt="Menina lendo um livro mágico cercada por animais e estrelas"
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
@@ -253,7 +254,7 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
     <article className="group overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
       <div className="relative overflow-hidden">
         <img
-          src={book.image}
+          src={sitePath(book.image)}
           alt={book.imageAlt}
           className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
           loading="lazy"
@@ -359,7 +360,7 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
       <p className="mb-4 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Sua capa ganha vida aqui</p>
       <div className="storybook-shadow mx-auto max-w-md overflow-hidden rounded-[1.75rem] border-[7px] border-card bg-card">
         <div className="relative">
-          <img src={book.image} alt="" className="aspect-[4/5] w-full object-cover" />
+          <img src={sitePath(book.image)} alt="" className="aspect-[4/5] w-full object-cover" />
           <div className="cover-shade absolute inset-0" />
           <div className="absolute inset-x-0 bottom-0 p-7 text-center text-secondary-foreground">
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Herói apresenta</p>
@@ -377,7 +378,7 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
         </div>
       </div>
       <figure className="mx-auto mt-5 max-w-md overflow-hidden rounded-2xl border border-border bg-card">
-        <img src={book.previewImage} alt={"Cena de exemplo de " + book.title} className="aspect-[8/7] w-full object-cover" loading="lazy" />
+        <img src={sitePath(book.previewImage)} alt={"Cena de exemplo de " + book.title} className="aspect-[8/7] w-full object-cover" loading="lazy" />
         <figcaption className="p-3 text-center text-sm font-semibold text-secondary">Uma cena do universo da história</figcaption>
       </figure>
       <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
@@ -466,7 +467,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
                       onChange={() => onSelect(book.id)}
                       className="sr-only"
                     />
-                    <img src={book.image} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
+                    <img src={sitePath(book.image)} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
                     <span className="text-sm font-extrabold leading-snug text-secondary">{book.title}</span>
                     {selectedId === book.id && (
                       <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -581,7 +582,7 @@ function Footer() {
   );
 }
 
-function Index() {
+export function Index() {
   const [selectedBookId, setSelectedBookId] = useState(books[0]!.id);
 
   function chooseBook(id: string) {
