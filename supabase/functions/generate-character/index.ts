@@ -79,10 +79,26 @@ async function generateReal(body:GenerationRequest, references:ImageReference[])
   if(typeof image!=="string"||!/^[A-Za-z0-9+/=]+$/.test(image))throw new Error("Imagem não retornada.");
   return "data:image/png;base64,"+image;
 }
+async function verifyOwner(req:Request):Promise<number>{
+  const authorization=req.headers.get("Authorization")||"";
+  if(!/^Bearer [A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(authorization))return 401;
+  const url=Deno.env.get("SUPABASE_URL");
+  const key=Deno.env.get("SUPABASE_ANON_KEY")||Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if(!url||!key)return 503;
+  try{
+    const result=await fetch(url.replace(/\/+$/,"")+"/auth/v1/user",{headers:{Authorization:authorization,apikey:key},signal:AbortSignal.timeout(10000)});
+    if(result.status===401||result.status===403)return 401;
+    if(!result.ok)return 503;
+    const user=await result.json();
+    return user?.id&&user?.app_metadata?.atelier_owner===true?200:403;
+  }catch{return 503;}
+}
 Deno.serve(async(req:Request)=>{
   const origin=req.headers.get("Origin");
   if(origin&&!origins.includes(origin))return json(req,{success:false,error:"Origem não autorizada."},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:headers(req)});
+  const authStatus=await verifyOwner(req);
+  if(authStatus!==200)return json(req,{success:false,error:authStatus===401?"Sessão inválida.":authStatus===403?"Acesso exclusivo do proprietário.":"Serviço de autenticação indisponível."},authStatus);
   if(req.method==="GET")return json(req,{success:true,available:true,mode:IS_MOCK?"mock":"live",supports:["character","scene"],requiresCostApproval:!IS_MOCK});
   if(req.method!=="POST")return json(req,{success:false,error:"Método não permitido."},405);
   if(!IS_MOCK && !(await authorized(req.headers.get("x-generation-token")||"")))return json(req,{success:false,error:"Geração real não autorizada."},403);
