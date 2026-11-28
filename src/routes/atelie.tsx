@@ -1,7 +1,7 @@
 import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { verifyAtelierOwner } from "@/lib/atelier-auth";
+import { verifyAtelierOwner, startLocalDemo, isLocalDemo, endLocalDemo } from "@/lib/atelier-auth";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { books } from "@/data/books";
 
@@ -41,7 +41,9 @@ async function raster(source:string, transparent:boolean):Promise<string>{
 }
 export function ProtectedAtelier(){
   const [allowed,setAllowed]=useState(false);
+  const [demo,setDemo]=useState(false);
   useEffect(()=>{
+    if(new URLSearchParams(window.location.search).get("demo")==="1" || isLocalDemo()){startLocalDemo();setDemo(true);setAllowed(true);return;}
     if(!isSupabaseConfigured){window.location.replace(sitePath("/login"));return;}
     let active=true;
     let revision=0;
@@ -64,9 +66,9 @@ export function ProtectedAtelier(){
     } catch { if(active)window.location.replace(sitePath("/login")); return()=>{active=false;}; }
   },[]);
   if(!allowed)return <main className="grid min-h-screen place-items-center bg-background"><p role="status">Verificando acesso privado…</p></main>;
-  return <Atelier/>;
+  return <Atelier demo={demo}/>;
 }
-function Atelier(){
+function Atelier({demo}:{demo:boolean}){
   const [book,setBook]=useState("castelo");
   const [name,setName]=useState("Alex");
   const [style,setStyle]=useState("Animação 3D cinematográfica");
@@ -78,11 +80,24 @@ function Atelier(){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("Use somente imagens fictícias durante os testes.");
   const [live,setLive]=useState(false);
+  const [local,setLocal]=useState(demo);
   const [token,setToken]=useState("");
   const [cost,setCost]=useState(false);
   const title=catalog.find(b=>b.id===book)?.title||"História";
   const personalize=(text:string)=>text.replaceAll("{nome}",name.trim()||"Alex");
   async function invoke(mode:"character"|"scene",prompt:string):Promise<Art>{
+    if(demo||local){
+      const selected=catalog.find(b=>b.id===book)!;
+      const canvas=document.createElement("canvas");canvas.width=1000;canvas.height=750;
+      const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas indisponível.");
+      const load=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
+      const bg=await load(sitePath(mode==="scene"?selected.previewImage:selected.image));
+      const scale=Math.max(1000/bg.width,750/bg.height);
+      ctx.drawImage(bg,(1000-bg.width*scale)/2,(750-bg.height*scale)/2,bg.width*scale,bg.height*scale);
+      if(mode==="scene"&&character){const img=await load(character.image);ctx.save();ctx.beginPath();ctx.ellipse(220,490,115,145,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,105,345,230,290);ctx.restore();}
+      ctx.fillStyle="#452b66";ctx.fillRect(0,0,1000,58);ctx.fillStyle="#fff";ctx.font="bold 24px sans-serif";ctx.fillText("DEMONSTRAÇÃO LOCAL — "+(mode==="scene"?"Cena":"Personagem"),24,38);
+      return {image:canvas.toDataURL("image/webp",.85),mode:"mock"};
+    }
     const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
     if(sessionError||!sessionData.session||!await verifyAtelierOwner())throw new Error("Sessão inválida. Entre novamente.");
     const {data,error}=await supabase.functions.invoke("generate-character",{
@@ -94,7 +109,7 @@ function Atelier(){
     return {image:await raster(data.image,mode==="character"),mode:data.mode};
   }
   async function upload(file:File|undefined){
-    if(!file)return;
+    if(!file||demo)return;
     setBusy(true);
     try{
       if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10485760)throw new Error("Escolha PNG, JPEG ou WebP de até 10 MB.");
@@ -105,7 +120,7 @@ function Atelier(){
     }catch(e){setMessage(e instanceof Error?e.message:"Erro de upload.");}finally{setBusy(false);}
   }
   async function generateCharacter(){
-    if(!photo||busy)return;
+    if((!photo&&!demo&&!local)||busy)return;
     setBusy(true);setMessage("Gerando personagem...");
     try{const art=await invoke("character","Protagonista "+name+" de "+title+". Corpo inteiro, roupa temática, preservar referência.");setCharacter(art);setApproved(false);setPages(p=>p.map(x=>({...x,art:null,approved:false})));setMessage("Personagem produzido em modo "+art.mode+". Revise e aprove.");}
     catch(e){setMessage(e instanceof Error?e.message:"Erro de geração.");}finally{setBusy(false);}
@@ -130,17 +145,17 @@ function Atelier(){
   return <div className="min-h-screen bg-background p-5 text-foreground">
     <style>{`@media print { @page { size: A4 landscape; margin: 12mm; } .atelier-screen {display:none!important} .atelier-print {display:block!important} .atelier-page {break-after:page;text-align:center;break-inside:avoid} .atelier-page:last-child {break-after:auto} .atelier-page img {max-width:100%;max-height:135mm;object-fit:contain} }`}</style>
     <div className="atelier-screen mx-auto max-w-7xl">
-      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>Produção de livros ilustrados · acesso privado</p><button className="mt-3 rounded-xl border border-current px-4 py-2 font-bold" onClick={async()=>{try{const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace(sitePath("/login"));}catch{setMessage("Não foi possível sair. Tente novamente.");}}}>Sair</button></header>
+      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>{demo?"Demonstração pública · sem dados reais":"Produção de livros ilustrados · acesso privado"}</p><button className="mt-3 rounded-xl border border-current px-4 py-2 font-bold" onClick={async()=>{try{if(demo){endLocalDemo();window.location.replace(sitePath("/login"));return;}const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace(sitePath("/login"));}catch{setMessage("Não foi possível sair. Tente novamente.");}}}>Sair</button></header>
       <p className="mb-5 rounded-xl border border-border bg-card p-3 text-sm">Use fotos fictícias durante a validação. Para fotos reais, obtenha autorização do responsável e revise a privacidade do provedor. A simulação não é arte profissional e não consome créditos.</p>
       <div className="grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)_280px]">
         <section className={panel+" space-y-4"}>
           <h2 className="font-display text-xl font-bold">Personagem</h2>
           <label className="block">História<select className={field} disabled={busy} value={book} onChange={e=>{setBook(e.target.value);setPages(makePages(e.target.value));setIndex(0);setCharacter(null);setApproved(false);}}>{catalog.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
-          <label className="block">Nome<input className={field} value={name} disabled={busy} maxLength={60} onChange={e=>{setName(e.target.value);setPages(p=>p.map(x=>({...x,approved:false})));}}/></label>
+          <label className="block">Nome<input className={field} value={name} disabled={busy||demo} maxLength={60} onChange={e=>{setName(e.target.value);setPages(p=>p.map(x=>({...x,approved:false})));}}/></label>
           <label className="block">Estilo<select className={field} value={style} disabled={busy} onChange={e=>{setStyle(e.target.value);setApproved(false);}}><option>Animação 3D cinematográfica</option><option>Aquarela infantil</option><option>Pintura digital</option></select></label>
-          <label className="block">Foto de referência<input className="block w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}}/></label>
+          {!demo&&<label className="block">Foto de referência<input className="block w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}}/></label>}
           {photo&&<img src={photo} alt="Referência" className="mx-auto max-h-32 rounded-xl"/>}
-          <button className={button+" w-full"} disabled={!photo||busy} onClick={()=>void generateCharacter()}>Gerar personagem</button>
+          <button className={button+" w-full"} disabled={(!photo&&!demo&&!local)||busy} onClick={()=>void generateCharacter()}>Gerar personagem</button>
           {character&&<><img src={character.image} alt="Personagem gerado" className="w-full rounded-xl bg-muted"/><p className="text-sm">{character.mode==="mock"?"Amostra — simulação":"Gerado por IA"}</p><button className={button+" w-full"} disabled={busy||approved} onClick={()=>setApproved(true)}>{approved?"Personagem aprovado":"Aprovar personagem"}</button></>}
         </section>
         <section className={panel}>
@@ -154,8 +169,9 @@ function Atelier(){
         </section>
         <section className={panel+" space-y-4"}>
           <h2 className="font-display text-xl font-bold">Produção</h2>
-          <label className="block">Narrativa<textarea className={field} rows={5} disabled={busy} value={pages[index].text} onChange={e=>setPages(p=>p.map((x,j)=>j===index?{...x,text:e.target.value,approved:false}:x))}/></label>
-          <label className="block text-sm"><input type="checkbox" checked={live} disabled={busy} onChange={e=>{setLive(e.target.checked);setCost(false);}}/> Autorizar modo real, se configurado</label>
+          <label className="block">Narrativa<textarea className={field} rows={5} disabled={busy||demo} value={pages[index].text} onChange={e=>setPages(p=>p.map((x,j)=>j===index?{...x,text:e.target.value,approved:false}:x))}/></label>
+          {!demo&&<label className="block text-sm"><input type="checkbox" checked={local} disabled={busy} onChange={e=>{setLocal(e.target.checked);setLive(false);setCost(false);}}/> Simulação local sem servidor</label>}
+          {!demo&&!local&&<label className="block text-sm"><input type="checkbox" checked={live} disabled={busy} onChange={e=>{setLive(e.target.checked);setCost(false);}}/> Autorizar modo real, se configurado</label>}
           {live&&<><input className={field} type="password" placeholder="Token privado de geração" value={token} disabled={busy} onChange={e=>setToken(e.target.value)}/><label className="block text-sm"><input type="checkbox" checked={cost} disabled={busy} onChange={e=>setCost(e.target.checked)}/> Autorizo consumo de créditos</label></>}
           <button className={button+" w-full"} disabled={busy||!approved||(live&&(!token||!cost))} onClick={()=>void generateScenes(false)}>Gerar cena da página</button>
           <button className={button+" w-full"} disabled={busy||!approved||(live&&(!token||!cost))} onClick={()=>{if(!live||window.confirm("Gerar todas as páginas pendentes com consumo de créditos?"))void generateScenes(true);}}>Gerar páginas pendentes</button>

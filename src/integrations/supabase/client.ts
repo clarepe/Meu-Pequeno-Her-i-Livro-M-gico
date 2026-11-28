@@ -60,15 +60,7 @@ function createSupabaseClient() {
   const SUPABASE_URL = publicSupabaseUrl;
   const SUPABASE_PUBLISHABLE_KEY = publicSupabaseKey;
 
-  if (!isSupabaseConfigured) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = missing.length ? 'Acesso privado ainda não configurado. Configure VITE_SUPABASE_PUBLISHABLE_KEY no GitHub Actions.' : 'A chave Supabase precisa ser pública (publishable ou anon).';
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
-  }
+  if (!isSupabaseConfigured) return undefined;
 
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {
@@ -82,13 +74,19 @@ function createSupabaseClient() {
   });
 }
 
-let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
+let _supabase: ReturnType<typeof createSupabaseClient>;
+export function getConfiguredSupabase() {
+  if (!isSupabaseConfigured) return undefined;
+  return _supabase ??= createSupabaseClient();
+}
 
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
-export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>, {
+export const supabase = new Proxy({} as NonNullable<ReturnType<typeof createSupabaseClient>>, {
   get(_, prop, receiver) {
-    if (!_supabase) _supabase = createSupabaseClient();
-    return Reflect.get(_supabase, prop, receiver);
+    const client = getConfiguredSupabase();
+    if (!client) throw new Error('Supabase não configurado. Utilize a demonstração local.');
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === 'function' ? value.bind(client) : value;
   },
 });

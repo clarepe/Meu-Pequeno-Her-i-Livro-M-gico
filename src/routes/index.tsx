@@ -369,7 +369,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
     requestAnimationFrame(() => document.getElementById("personalizar")?.scrollIntoView({behavior:"smooth"}));
   }
 
-  if (checkout) return <section id="personalizar" className="bg-paper px-5 py-16"><MagicCheckout book={selectedBook} childName={childName.trim()} age={age} dedication={dedication} onBack={()=>setCheckout(false)}/></section>;
+  if (checkout) return <section id="personalizar" className="bg-paper px-5 py-16"><MagicCheckout key={selectedBook.id} book={selectedBook} childName={childName.trim()} age={age} dedication={dedication} onBack={()=>setCheckout(false)}/></section>;
 
   return (
     <section id="personalizar" className="bg-paper py-20 sm:py-24">
