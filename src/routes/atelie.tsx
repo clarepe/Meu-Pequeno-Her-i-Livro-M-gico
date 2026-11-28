@@ -2,7 +2,7 @@ import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { verifyAtelierOwner } from "@/lib/atelier-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
 import { books } from "@/data/books";
 
 export const Route = createFileRoute("/atelie")({
@@ -42,6 +42,7 @@ async function raster(source:string, transparent:boolean):Promise<string>{
 export function ProtectedAtelier(){
   const [allowed,setAllowed]=useState(false);
   useEffect(()=>{
+    if(!isSupabaseConfigured){window.location.replace(sitePath("/login"));return;}
     let active=true;
     let revision=0;
     async function check(){
@@ -53,12 +54,14 @@ export function ProtectedAtelier(){
         setAllowed(true);
       }catch{if(active&&current===revision){setAllowed(false);window.location.replace(sitePath("/login"));}}
     }
+    try {
     const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"||!session){revision++;setAllowed(false);if(event==="SIGNED_OUT")window.location.replace(sitePath("/login"));}
       else setTimeout(()=>{if(active)void check();},0);
     });
     void check();
     return()=>{active=false;subscription.unsubscribe();};
+    } catch { if(active)window.location.replace(sitePath("/login")); return()=>{active=false;}; }
   },[]);
   if(!allowed)return <main className="grid min-h-screen place-items-center bg-background"><p role="status">Verificando acesso privado…</p></main>;
   return <Atelier/>;

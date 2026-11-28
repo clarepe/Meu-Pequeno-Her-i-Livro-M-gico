@@ -25,8 +25,8 @@ jobs:
           VITE_PIX_KEY: ${{ vars.VITE_PIX_KEY }}
           VITE_PIX_PAYLOAD: ${{ vars.VITE_PIX_PAYLOAD }}
           VITE_ORDER_DELIVERY: ${{ vars.VITE_ORDER_DELIVERY }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL || 'https://hwmrjdacrtsgqhvahhau.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
       - run: |
           mv dist/pages.html dist/index.html
           cp dist/index.html dist/404.html

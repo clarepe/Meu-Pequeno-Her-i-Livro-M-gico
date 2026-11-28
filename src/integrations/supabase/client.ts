@@ -46,18 +46,26 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 }
 
 
+const publicSupabaseUrl = (import.meta.env.VITE_SUPABASE_URL || (typeof process !== "undefined" ? process.env.SUPABASE_URL : "") || "https://hwmrjdacrtsgqhvahhau.supabase.co").trim();
+const publicSupabaseKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || (typeof process !== "undefined" ? process.env.SUPABASE_PUBLISHABLE_KEY : "") || "").trim();
+function isPublicKey(key: string): boolean {
+  if (key.startsWith("sb_publishable_")) return key.length > 15;
+  try { const part = key.split(".")[1]; return JSON.parse(atob(part.replace(/-/g,"+").replace(/_/g,"/"))).role === "anon"; } catch { return false; }
+}
+export const isSupabaseConfigured = !!publicSupabaseUrl && isPublicKey(publicSupabaseKey);
+
 function createSupabaseClient() {
   // Use import.meta.env for client-side (Vite build-time replacement)
   // Fall back to process.env for SSR (server-side rendering)
-  const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
-  const SUPABASE_PUBLISHABLE_KEY = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const SUPABASE_URL = publicSupabaseUrl;
+  const SUPABASE_PUBLISHABLE_KEY = publicSupabaseKey;
 
-  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  if (!isSupabaseConfigured) {
     const missing = [
       ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
       ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
     ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+    const message = missing.length ? 'Acesso privado ainda não configurado. Configure VITE_SUPABASE_PUBLISHABLE_KEY no GitHub Actions.' : 'A chave Supabase precisa ser pública (publishable ou anon).';
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
