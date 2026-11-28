@@ -14,7 +14,7 @@ const stories: Record<string, string[]> = {
   oceano: ["{nome} descobriu uma concha que cantava.","Um barco mágico levou {nome} ao mar.","Golfinhos mostraram o caminho para um reino submerso.","Uma tartaruga precisava encontrar sua casa.","{nome} nadou por um jardim de corais.","Uma baleia gentil ajudou na travessia.","O reino do oceano revelou um tesouro de pérolas.","A tartaruga reencontrou seus amigos.","{nome} voltou à praia com a concha mágica.","O mar guardou para sempre aquela amizade."],
   castelo: ["{nome} sonhou com um castelo nas nuvens.","Uma carta dourada chegou ao quarto de {nome}.","Uma trilha de flores mostrou o caminho.","Borboletas guiaram {nome} pelo jardim encantado.","Um unicórnio perdido pediu ajuda.","Juntos atravessaram uma ponte de nuvens.","A rainha os recebeu no salão das luzes.","Uma festa celebrou a gentileza de {nome}.","{nome} ganhou uma estrela dourada.","De volta ao lar, {nome} guardou a magia no coração."],
 };
-const catalog = [...books.map(b => ({id:b.id,title:b.title})),{id:"castelo",title:"O Castelo das Nuvens"}];
+const catalog = books;
 type Art = { image:string; mode:"mock"|"live" };
 type Page = { text:string; art:Art|null; approved:boolean };
 const makePages = (id:string):Page[] => (stories[id] || stories.castelo).map(text=>({text,art:null,approved:false}));
@@ -116,7 +116,7 @@ function Atelier(){
           <h2 className="mb-4 text-center font-display text-2xl font-bold">{title}</h2>
           <div className="flex items-center justify-between gap-2"><button disabled={busy||index===0} onClick={()=>setIndex(i=>i-1)}>← Anterior</button><strong>{index+1}/10</strong><button disabled={busy||index===9} onClick={()=>setIndex(i=>i+1)}>Próxima →</button></div>
           <article className="mt-4 overflow-hidden rounded-2xl border-2 border-primary/30 bg-background">
-            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<div className="grid aspect-[4/3] place-items-center bg-muted text-muted-foreground">Aguardando ilustração</div>}
+            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><img className="aspect-[4/3] w-full object-contain" src={catalog.find(b=>b.id===book)?.previewImage} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
             <p className="p-5 text-center font-display text-xl">{personalize(pages[index].text)}</p>
           </article>
           <div className="mt-4 grid grid-cols-5 gap-2">{pages.map((p,i)=><button key={i} disabled={busy} onClick={()=>setIndex(i)} className={"overflow-hidden rounded-lg border p-1 text-xs "+(i===index?"ring-2 ring-primary":"")} >{p.art&&<img src={p.art.image} alt="" className="aspect-[4/3] w-full object-contain"/>}{i+1} · {p.approved?"✓":p.art?"Revisar":"Pendente"}</button>)}</div>
