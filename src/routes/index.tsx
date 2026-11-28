@@ -227,7 +227,7 @@ function Hero() {
           </div>
           <div className="storybook-shadow overflow-hidden rounded-[2rem] border-8 border-card bg-card lg:rotate-1">
             <img
-              src="/images/hero-leitura-magica.webp"
+              src="/images/hero-leitura-magica.svg"
               alt="Menina lendo um livro mágico cercada por animais e estrelas"
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
@@ -291,7 +291,7 @@ function BooksSection({ onChoose }: { onChoose: (id: string) => void }) {
             Cada história é preparada com o nome da criança e uma dedicatória escolhida por você.
           </p>
         </div>
-        <div className="mt-12 grid gap-7 md:grid-cols-3">
+        <div className="mt-12 grid gap-7 sm:grid-cols-2 xl:grid-cols-4">
           {books.map((book) => (
             <BookCard key={book.id} book={book} onChoose={onChoose} />
           ))}
@@ -376,6 +376,10 @@ function CoverPreview({ book, childName, dedication }: { book: Book; childName: 
           </p>
         </div>
       </div>
+      <figure className="mx-auto mt-5 max-w-md overflow-hidden rounded-2xl border border-border bg-card">
+        <img src={book.previewImage} alt={"Cena de exemplo de " + book.title} className="aspect-[8/7] w-full object-cover" loading="lazy" />
+        <figcaption className="p-3 text-center text-sm font-semibold text-secondary">Uma cena do universo da história</figcaption>
+      </figure>
       <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
         Prévia ilustrativa. O personagem e os textos são combinados durante o atendimento.
       </p>
