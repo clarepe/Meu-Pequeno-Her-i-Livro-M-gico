@@ -26,7 +26,7 @@ function json(req: Request, body: unknown, status=200) {
 function parseImage(value: unknown): ImageReference | null {
   if (value === undefined || value === "") return null;
   if (typeof value !== "string" || value.length > 2800000) throw new Error("Imagem inválida ou maior que 2 MB.");
-  const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(value);
+  const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(value);
   if (!m) throw new Error("Use PNG, JPEG ou WebP em Base64.");
   const bytes=Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0));
   const png=bytes.length>=8 && [137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x);
