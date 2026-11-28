@@ -1,3 +1,4 @@
+import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { verifyAtelierOwner } from "@/lib/atelier-auth";
@@ -38,7 +39,7 @@ async function raster(source:string, transparent:boolean):Promise<string>{
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(result)||result.length>2796200)throw new Error("Imagem maior que 2 MB.");
   return result;
 }
-function ProtectedAtelier(){
+export function ProtectedAtelier(){
   const [allowed,setAllowed]=useState(false);
   useEffect(()=>{
     let active=true;
@@ -48,12 +49,12 @@ function ProtectedAtelier(){
       try{
         const user=await verifyAtelierOwner();
         if(!active||current!==revision)return;
-        if(!user){setAllowed(false);window.location.replace("/login");return;}
+        if(!user){setAllowed(false);window.location.replace(sitePath("/login"));return;}
         setAllowed(true);
-      }catch{if(active&&current===revision){setAllowed(false);window.location.replace("/login");}}
+      }catch{if(active&&current===revision){setAllowed(false);window.location.replace(sitePath("/login"));}}
     }
     const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
-      if(event==="SIGNED_OUT"||!session){revision++;setAllowed(false);if(event==="SIGNED_OUT")window.location.replace("/login");}
+      if(event==="SIGNED_OUT"||!session){revision++;setAllowed(false);if(event==="SIGNED_OUT")window.location.replace(sitePath("/login"));}
       else setTimeout(()=>{if(active)void check();},0);
     });
     void check();
@@ -126,7 +127,7 @@ function Atelier(){
   return <div className="min-h-screen bg-background p-5 text-foreground">
     <style>{`@media print { @page { size: A4 landscape; margin: 12mm; } .atelier-screen {display:none!important} .atelier-print {display:block!important} .atelier-page {break-after:page;text-align:center;break-inside:avoid} .atelier-page:last-child {break-after:auto} .atelier-page img {max-width:100%;max-height:135mm;object-fit:contain} }`}</style>
     <div className="atelier-screen mx-auto max-w-7xl">
-      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>Produção de livros ilustrados · acesso privado</p><button className="mt-3 rounded-xl border border-current px-4 py-2 font-bold" onClick={async()=>{try{const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace("/login");}catch{setMessage("Não foi possível sair. Tente novamente.");}}}>Sair</button></header>
+      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>Produção de livros ilustrados · acesso privado</p><button className="mt-3 rounded-xl border border-current px-4 py-2 font-bold" onClick={async()=>{try{const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace(sitePath("/login"));}catch{setMessage("Não foi possível sair. Tente novamente.");}}}>Sair</button></header>
       <p className="mb-5 rounded-xl border border-border bg-card p-3 text-sm">Use fotos fictícias durante a validação. Para fotos reais, obtenha autorização do responsável e revise a privacidade do provedor. A simulação não é arte profissional e não consome créditos.</p>
       <div className="grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)_280px]">
         <section className={panel+" space-y-4"}>
@@ -143,7 +144,7 @@ function Atelier(){
           <h2 className="mb-4 text-center font-display text-2xl font-bold">{title}</h2>
           <div className="flex items-center justify-between gap-2"><button disabled={busy||index===0} onClick={()=>setIndex(i=>i-1)}>← Anterior</button><strong>{index+1}/10</strong><button disabled={busy||index===9} onClick={()=>setIndex(i=>i+1)}>Próxima →</button></div>
           <article className="mt-4 overflow-hidden rounded-2xl border-2 border-primary/30 bg-background">
-            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><img className="aspect-[4/3] w-full object-contain" src={catalog.find(b=>b.id===book)?.previewImage} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
+            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><img className="aspect-[4/3] w-full object-contain" src={sitePath(catalog.find(b=>b.id===book)?.previewImage || "/images/previa-castelo.svg")} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
             <p className="p-5 text-center font-display text-xl">{personalize(pages[index].text)}</p>
           </article>
           <div className="mt-4 grid grid-cols-5 gap-2">{pages.map((p,i)=><button key={i} disabled={busy} onClick={()=>setIndex(i)} className={"overflow-hidden rounded-lg border p-1 text-xs "+(i===index?"ring-2 ring-primary":"")} >{p.art&&<img src={p.art.image} alt="" className="aspect-[4/3] w-full object-contain"/>}{i+1} · {p.approved?"✓":p.art?"Revisar":"Pendente"}</button>)}</div>
