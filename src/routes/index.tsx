@@ -1,3 +1,4 @@
+import { MagicPreview, MagicCheckout } from "@/components/magic-order";
 import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -21,7 +22,7 @@ import {
 import { useState, type FormEvent } from "react";
 
 import { BOOK_PRICE, books, type Book } from "@/data/books";
-import { createWhatsAppOrderUrl, WHATSAPP_CONTACT_URL } from "@/lib/order";
+import { WHATSAPP_CONTACT_URL } from "@/lib/order";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -354,56 +355,21 @@ function HowItWorks() {
   );
 }
 
-function CoverPreview({ book, childName, dedication }: { book: Book; childName: string; dedication: string }) {
-  return (
-    <div className="lg:sticky lg:top-28">
-      <p className="mb-4 text-center text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Sua capa ganha vida aqui</p>
-      <div className="storybook-shadow mx-auto max-w-md overflow-hidden rounded-[1.75rem] border-[7px] border-card bg-card">
-        <div className="relative">
-          <img src={sitePath(book.image)} alt="" className="aspect-[4/5] w-full object-cover" />
-          <div className="cover-shade absolute inset-0" />
-          <div className="absolute inset-x-0 bottom-0 p-7 text-center text-secondary-foreground">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">Meu Pequeno Herói apresenta</p>
-            <p className="text-balance mt-2 font-display text-3xl font-bold leading-tight sm:text-4xl">
-              {childName.trim() || "Seu pequeno"}
-            </p>
-            <p className="mt-1 font-display text-xl font-medium text-gold">{book.coverSuffix}</p>
-          </div>
-        </div>
-        <div className="paper-dots px-6 py-5 text-center">
-          <Heart className="mx-auto size-4 text-primary" fill="currentColor" />
-          <p className="mt-2 font-serif text-sm italic leading-relaxed text-secondary">
-            {dedication.trim() || "Uma história para ler, imaginar e guardar."}
-          </p>
-        </div>
-      </div>
-      <figure className="mx-auto mt-5 max-w-md overflow-hidden rounded-2xl border border-border bg-card">
-        <img src={sitePath(book.previewImage)} alt={"Cena de exemplo de " + book.title} className="aspect-[8/7] w-full object-cover" loading="lazy" />
-        <figcaption className="p-3 text-center text-sm font-semibold text-secondary">Uma cena do universo da história</figcaption>
-      </figure>
-      <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-        Prévia ilustrativa. O personagem e os textos são combinados durante o atendimento.
-      </p>
-    </div>
-  );
-}
-
 function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
   const [childName, setChildName] = useState("");
   const [age, setAge] = useState("");
   const [dedication, setDedication] = useState("");
+  const [checkout, setCheckout] = useState(false);
   const selectedBook = books.find((book) => book.id === selectedId) ?? books[0]!;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const url = createWhatsAppOrderUrl({
-      childName: childName.trim(),
-      age,
-      bookTitle: selectedBook.title,
-      dedication,
-    });
-    window.open(url, "_blank", "noopener,noreferrer");
+    if (!childName.trim() || !age) return;
+    setCheckout(true);
+    requestAnimationFrame(() => document.getElementById("personalizar")?.scrollIntoView({behavior:"smooth"}));
   }
+
+  if (checkout) return <section id="personalizar" className="bg-paper px-5 py-16"><MagicCheckout book={selectedBook} childName={childName.trim()} age={age} dedication={dedication} onBack={()=>setCheckout(false)}/></section>;
 
   return (
     <section id="personalizar" className="bg-paper py-20 sm:py-24">
@@ -411,7 +377,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Vamos começar?</p>
           <h2 className="text-balance mt-3 font-display text-4xl font-bold text-secondary sm:text-5xl">Conte quem será o protagonista</h2>
-          <p className="mt-4 text-lg text-muted-foreground">Preencha os primeiros detalhes e veja uma prévia da capa.</p>
+          <p className="mt-4 text-lg text-muted-foreground">Preencha os detalhes, folheie a história e escolha como finalizar seu pedido.</p>
         </div>
         <div className="mt-12 grid items-start gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <form onSubmit={handleSubmit} className="storybook-shadow rounded-3xl border border-border/80 bg-card p-6 sm:p-8">
@@ -504,13 +470,13 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-extrabold text-primary-foreground lift-shadow transition-transform hover:-translate-y-0.5"
             >
               <MessageCircle className="size-5" />
-              Montar pedido no WhatsApp
+              Continuar para pagamento e pedido
             </button>
             <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-              O WhatsApp abrirá com os dados preenchidos. O pedido só é confirmado depois da conversa.
+              Você poderá pagar por PIX ou finalizar pelo WhatsApp. O pedido só é confirmado pelo atendimento.
             </p>
           </form>
-          <CoverPreview book={selectedBook} childName={childName} dedication={dedication} />
+          <MagicPreview book={selectedBook} childName={childName} dedication={dedication} />
         </div>
       </div>
     </section>
