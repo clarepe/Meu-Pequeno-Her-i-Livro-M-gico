@@ -1,1 +1,5 @@
 project_id = "hwmrjdacrtsgqhvahhau"
+
+[functions.generate-character]
+# JWT validated against Supabase Auth inside the handler, including owner authorization.
+verify_jwt = false
