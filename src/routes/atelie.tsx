@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { verifyAtelierOwner } from "@/lib/atelier-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { books } from "@/data/books";
 
 export const Route = createFileRoute("/atelie")({
   head: () => ({ meta: [{ title: "Ateliê de histórias" }, { name: "robots", content: "noindex,nofollow" }] }),
-  component: Atelier,
+  component: ProtectedAtelier,
 });
 
 const stories: Record<string, string[]> = {
@@ -37,6 +38,30 @@ async function raster(source:string, transparent:boolean):Promise<string>{
   if(!/^data:image\/(png|jpeg|webp);base64,/.test(result)||result.length>2796200)throw new Error("Imagem maior que 2 MB.");
   return result;
 }
+function ProtectedAtelier(){
+  const [allowed,setAllowed]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    let revision=0;
+    async function check(){
+      const current=++revision;
+      try{
+        const user=await verifyAtelierOwner();
+        if(!active||current!==revision)return;
+        if(!user){setAllowed(false);window.location.replace("/login");return;}
+        setAllowed(true);
+      }catch{if(active&&current===revision){setAllowed(false);window.location.replace("/login");}}
+    }
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+      if(event==="SIGNED_OUT"||!session){revision++;setAllowed(false);if(event==="SIGNED_OUT")window.location.replace("/login");}
+      else setTimeout(()=>{if(active)void check();},0);
+    });
+    void check();
+    return()=>{active=false;subscription.unsubscribe();};
+  },[]);
+  if(!allowed)return <main className="grid min-h-screen place-items-center bg-background"><p role="status">Verificando acesso privado…</p></main>;
+  return <Atelier/>;
+}
 function Atelier(){
   const [book,setBook]=useState("castelo");
   const [name,setName]=useState("Alex");
@@ -54,9 +79,11 @@ function Atelier(){
   const title=catalog.find(b=>b.id===book)?.title||"História";
   const personalize=(text:string)=>text.replaceAll("{nome}",name.trim()||"Alex");
   async function invoke(mode:"character"|"scene",prompt:string):Promise<Art>{
+    const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+    if(sessionError||!sessionData.session||!await verifyAtelierOwner())throw new Error("Sessão inválida. Entre novamente.");
     const {data,error}=await supabase.functions.invoke("generate-character",{
       body:{mode,prompt,photo:photo||undefined,character:mode==="scene"?character?.image:undefined,style,approvedCost:live&&cost},
-      headers:live?{"x-generation-token":token}:{},
+      headers:{Authorization:"Bearer "+sessionData.session.access_token,...(live?{"x-generation-token":token}:{})},
     });
     if(error)throw new Error("A Edge Function não respondeu: "+error.message);
     if(!data?.success||!["mock","live"].includes(data.mode)||typeof data.image!=="string"||!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(data.image))throw new Error(data?.error||"Resposta inválida.");
@@ -99,8 +126,8 @@ function Atelier(){
   return <div className="min-h-screen bg-background p-5 text-foreground">
     <style>{`@media print { @page { size: A4 landscape; margin: 12mm; } .atelier-screen {display:none!important} .atelier-print {display:block!important} .atelier-page {break-after:page;text-align:center;break-inside:avoid} .atelier-page:last-child {break-after:auto} .atelier-page img {max-width:100%;max-height:135mm;object-fit:contain} }`}</style>
     <div className="atelier-screen mx-auto max-w-7xl">
-      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>Produção de livros ilustrados · ambiente de teste</p></header>
-      <p className="mb-5 rounded-xl border border-border bg-card p-3 text-sm">Use apenas fotos fictícias até a proteção privada ser implementada. A simulação não é arte profissional e não consome créditos.</p>
+      <header className="mb-5 rounded-3xl bg-primary p-6 text-primary-foreground"><h1 className="font-display text-3xl font-bold">Meu Pequeno Sonhador — Ateliê IA</h1><p>Produção de livros ilustrados · acesso privado</p><button className="mt-3 rounded-xl border border-current px-4 py-2 font-bold" onClick={async()=>{try{const {error}=await supabase.auth.signOut();if(error)throw error;window.location.replace("/login");}catch{setMessage("Não foi possível sair. Tente novamente.");}}}>Sair</button></header>
+      <p className="mb-5 rounded-xl border border-border bg-card p-3 text-sm">Use fotos fictícias durante a validação. Para fotos reais, obtenha autorização do responsável e revise a privacidade do provedor. A simulação não é arte profissional e não consome créditos.</p>
       <div className="grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)_280px]">
         <section className={panel+" space-y-4"}>
           <h2 className="font-display text-xl font-bold">Personagem</h2>
