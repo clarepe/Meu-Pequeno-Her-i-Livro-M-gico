@@ -11,7 +11,7 @@ const KEY = Deno.env.get("AI_IMAGE_API_KEY") || "";
 const IS_MOCK = !KEY || Deno.env.get("AI_IMAGE_LIVE_ENABLED") !== "true";
 const TOKEN = Deno.env.get("AI_IMAGE_ACCESS_TOKEN") || "";
 const MODEL = Deno.env.get("AI_IMAGE_MODEL") || "gpt-image-1";
-const origins = (Deno.env.get("AI_IMAGE_ALLOWED_ORIGINS") || "http://localhost:3000,http://localhost:5173,https://meu-pequeno-heroi-avaliacao.vercel.app,https://meu-pequeno-heroi-livro-magico.lovable.app").split(",").map(x=>x.trim());
+const origins = (Deno.env.get("AI_IMAGE_ALLOWED_ORIGINS") || "http://localhost:3000,http://localhost:5173,https://meu-pequeno-heroi-avaliacao.vercel.app,https://meu-pequeno-heroi-livro-magico.lovable.app,https://clarepe.github.io").split(",").map(x=>x.trim());
 const enc = new TextEncoder();
 function headers(req: Request) {
   const h = new Headers({"Cache-Control":"no-store","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type, x-generation-token","Access-Control-Allow-Methods":"GET, POST, OPTIONS","X-Content-Type-Options":"nosniff"});
