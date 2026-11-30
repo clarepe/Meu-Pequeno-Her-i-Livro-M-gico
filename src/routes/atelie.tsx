@@ -4,23 +4,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { verifyAtelierOwner, startLocalDemo, isLocalDemo, endLocalDemo } from "@/lib/atelier-auth";
 import { supabase, isSupabaseConfigured } from "@/integrations/supabase/client";
-import { books } from "@/data/books";
+import { books, storyPages } from "@/data/books";
 
 export const Route = createFileRoute("/atelie")({
   head: () => ({ meta: [{ title: "Ateliê de histórias" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: ProtectedAtelier,
 });
 
-const stories: Record<string, string[]> = {
-  espaco: ["Uma carta das estrelas chegou para {nome}.","{nome} preparou um foguete para uma viagem especial.","A Terra ficou pequena pela janela.","Na Lua, {nome} encontrou um robô perdido.","Juntos, seguiram um mapa luminoso.","Uma chuva de meteoros exigiu coragem.","Encontraram uma estação espacial cheia de amigos.","O robô reencontrou sua família.","{nome} voltou para casa com uma estrela de lembrança.","A amizade brilhava mais forte que qualquer estrela."],
-  dinossauros: ["{nome} encontrou um mapa de um vale secreto.","Uma trilha levou a uma floresta gigante.","Um pequeno dinossauro apareceu entre as folhas.","{nome} descobriu que ele estava perdido.","Os dois atravessaram um rio de pedras.","Uma tempestade os levou a uma caverna.","Luzes mágicas mostraram o caminho.","O pequeno dinossauro reencontrou sua família.","{nome} recebeu uma folha dourada de presente.","A aventura ensinou que cuidar dos amigos é especial."],
-  oceano: ["{nome} descobriu uma concha que cantava.","Um barco mágico levou {nome} ao mar.","Golfinhos mostraram o caminho para um reino submerso.","Uma tartaruga precisava encontrar sua casa.","{nome} nadou por um jardim de corais.","Uma baleia gentil ajudou na travessia.","O reino do oceano revelou um tesouro de pérolas.","A tartaruga reencontrou seus amigos.","{nome} voltou à praia com a concha mágica.","O mar guardou para sempre aquela amizade."],
-  castelo: ["{nome} sonhou com um castelo nas nuvens.","Uma carta dourada chegou ao quarto de {nome}.","Uma trilha de flores mostrou o caminho.","Borboletas guiaram {nome} pelo jardim encantado.","Um unicórnio perdido pediu ajuda.","Juntos atravessaram uma ponte de nuvens.","A rainha os recebeu no salão das luzes.","Uma festa celebrou a gentileza de {nome}.","{nome} ganhou uma estrela dourada.","De volta ao lar, {nome} guardou a magia no coração."],
-};
 const catalog = books;
 type Art = { image:string; mode:"mock"|"live" };
 type Page = { text:string; art:Art|null; approved:boolean };
-const makePages = (id:string):Page[] => (stories[id] || stories.castelo).map(text=>({text,art:null,approved:false}));
+const makePages = (id:string):Page[] => (storyPages[id] || storyPages.castelo).map(page=>({text:page.paragraphs.join("\n\n"),art:null,approved:false}));
 const button = "rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground disabled:opacity-40";
 const field = "w-full rounded-xl border border-input bg-background p-3";
 const panel = "rounded-3xl border border-border bg-card p-5 shadow-sm";
@@ -124,7 +118,7 @@ function Atelier({demo}:{demo:boolean}){
   async function generateCharacter(){
     if((!photo&&!demo&&!local)||busy)return;
     setBusy(true);setMessage("Gerando personagem...");
-    try{const art=await invoke("character","Protagonista "+name+" de "+title+". Corpo inteiro, roupa temática, preservar referência.");setCharacter(art);setApproved(false);setPages(p=>p.map(x=>({...x,art:null,approved:false})));setMessage("Personagem produzido em modo "+art.mode+". Revise e aprove.");}
+    try{const art=await invoke("character","Protagonista "+name+" de "+title+". Premium cinematic stylized 3D animation character, original feature-film storybook design. Preserve the reference identity, age, skin tone, hair texture and facial proportions; expressive eyes, natural smile, finely woven thematic costume, full body including feet, anatomically coherent hands, warm golden-hour studio key and rim light, 85mm portrait lens, soft bokeh, clean transparent silhouette. No text, no pasted photograph.");setCharacter(art);setApproved(false);setPages(p=>p.map(x=>({...x,art:null,approved:false})));setMessage("Personagem produzido em modo "+art.mode+". Revise e aprove.");}
     catch(e){setMessage(e instanceof Error?e.message:"Erro de geração.");}finally{setBusy(false);}
   }
   async function generateScenes(all:boolean){
@@ -134,7 +128,7 @@ function Atelier({demo}:{demo:boolean}){
       const targets=all?pages.map((p,i)=>p.art?-1:i).filter(i=>i>=0):[index];
       for(const i of targets){
         setIndex(i);setMessage("Gerando página "+(i+1)+"...");
-        const art=await invoke("scene",title+". Página "+(i+1)+": "+personalize(pages[i].text)+". Use o personagem aprovado integrado à ação; sem texto.");
+        const art=await invoke("scene",title+". Página "+(i+1)+": "+personalize(pages[i].text)+"\nArt direction: "+(storyPages[book]||storyPages.castelo)[i].artDirection+". Cinematic original 3D animated feature-film storybook; golden-hour volumetric lighting or scene-appropriate underwater/moonlight motivated light, detailed hair and fabric, expressive body language, realistic contact shadows, perspective and scale shared with the environment, layered foreground/midground/background, 85mm cinematic lens aesthetic with soft bokeh while keeping action legible. Preserve approved character identity and costume. No pasted face, collage, text or watermark.");
         setPages(p=>p.map((x,j)=>j===i?{...x,art,approved:false}:x));
       }
       setMessage("Ilustrações incorporadas. Revise e aprove as páginas.");
@@ -165,13 +159,13 @@ function Atelier({demo}:{demo:boolean}){
           <div className="flex items-center justify-between gap-2"><button disabled={busy||index===0} onClick={()=>setIndex(i=>i-1)}>← Anterior</button><strong>{index+1}/10</strong><button disabled={busy||index===9} onClick={()=>setIndex(i=>i+1)}>Próxima →</button></div>
           <article className="mt-4 overflow-hidden rounded-2xl border-2 border-primary/30 bg-background">
             {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><img className="aspect-[4/3] w-full object-contain" src={sitePath(catalog.find(b=>b.id===book)?.previewImage || "/images/previa-castelo.svg")} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
-            <p className="p-5 text-center font-display text-xl">{personalize(pages[index].text)}</p>
+            <p className="whitespace-pre-line p-5 text-left font-serif text-base leading-relaxed">{personalize(pages[index].text)}</p>
           </article>
           <div className="mt-4 grid grid-cols-5 gap-2">{pages.map((p,i)=><button key={i} disabled={busy} onClick={()=>setIndex(i)} className={"overflow-hidden rounded-lg border p-1 text-xs "+(i===index?"ring-2 ring-primary":"")} >{p.art&&<img src={p.art.image} alt="" className="aspect-[4/3] w-full object-contain"/>}{i+1} · {p.approved?"✓":p.art?"Revisar":"Pendente"}</button>)}</div>
         </section>
         <section className={panel+" space-y-4"}>
           <h2 className="font-display text-xl font-bold">Produção</h2>
-          <label className="block">Narrativa<textarea className={field} rows={5} disabled={busy||demo} value={pages[index].text} onChange={e=>setPages(p=>p.map((x,j)=>j===index?{...x,text:e.target.value,approved:false}:x))}/></label>
+          <label className="block">Narrativa<textarea className={field} rows={10} disabled={busy||demo} value={pages[index].text} onChange={e=>setPages(p=>p.map((x,j)=>j===index?{...x,text:e.target.value,approved:false}:x))}/></label>
           {!demo&&<label className="block text-sm"><input type="checkbox" checked={local} disabled={busy} onChange={e=>{setLocal(e.target.checked);setLive(false);setCost(false);}}/> Simulação local sem servidor</label>}
           {!demo&&!local&&<label className="block text-sm"><input type="checkbox" checked={live} disabled={busy} onChange={e=>{setLive(e.target.checked);setCost(false);}}/> Autorizar modo real, se configurado</label>}
           {live&&<><input className={field} type="password" placeholder="Token privado de geração" value={token} disabled={busy} onChange={e=>setToken(e.target.value)}/><label className="block text-sm"><input type="checkbox" checked={cost} disabled={busy} onChange={e=>setCost(e.target.checked)}/> Autorizo consumo de créditos</label></>}
@@ -185,6 +179,6 @@ function Atelier({demo}:{demo:boolean}){
       </div>
     </div>
     <div className="atelier-screen mx-auto mt-8 max-w-4xl"><MagicPreview book={catalog.find(b=>b.id===book)||catalog[0]!} childName={name} dedication="Uma história feita com carinho."/></div>
-    <div className="atelier-print hidden">{pages.map((p,i)=><article className="atelier-page" key={i}>{p.art&&<img src={p.art.image} alt=""/>}<h2>{i===0?title:"Página "+(i+1)}</h2><p>{personalize(p.text)}</p>{p.art?.mode==="mock"&&<small>AMOSTRA — SIMULAÇÃO</small>}</article>)}</div>
+    <div className="atelier-print hidden">{pages.map((p,i)=><article className="atelier-page" key={i}>{p.art&&<img src={p.art.image} alt=""/>}<h2>{i===0?title:"Página "+(i+1)}</h2><div className="atelier-literary-print">{personalize(p.text).split("\n\n").map((paragraph,j)=><p key={j}>{paragraph}</p>)}</div>{p.art?.mode==="mock"&&<small>AMOSTRA — SIMULAÇÃO</small>}</article>)}</div>
   </div>;
 }

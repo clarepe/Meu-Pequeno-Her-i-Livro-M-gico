@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BOOK_PRICE, type Book } from "@/data/books";
+import { BOOK_PRICE, storyPages, previewPageIndices, personalizeStory, type Book } from "@/data/books";
 import { sitePath } from "@/lib/site-path";
 import { createWhatsAppOrderUrl } from "@/lib/order";
 import { BookOpen, ChevronLeft, ChevronRight, Sparkles, Copy, Download, MessageCircle, ShieldCheck } from "lucide-react";
@@ -12,12 +12,6 @@ const delivery=(import.meta.env.VITE_ORDER_DELIVERY||"A combinar após confirma�
 const action="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-extrabold text-primary-foreground disabled:opacity-50";
 const outline="inline-flex items-center justify-center gap-2 rounded-full border border-primary/40 px-4 py-3 font-bold text-primary disabled:opacity-40";
 
-const chapters: Record<string, [string,string,string]> = {
-  espaco: ["Uma noite, {nome} encontrou uma carta luminosa no jardim. O foguete das estrelas esperava por uma grande aventura.", "Na Lua, {nome} ouviu o pedido de um pequeno robô perdido. Juntos, seguiram o brilho dos planetas.", "A estação espacial iluminou o céu. {nome} ajudou o novo amigo a voltar para casa e descobriu que a amizade brilha mais do que qualquer estrela."],
-  dinossauros: ["Ao abrir um mapa dourado, {nome} descobriu um vale secreto onde viviam dinossauros gentis.", "À beira de um rio cintilante, {nome} ajudou um pequeno dinossauro a atravessar as pedras.", "Quando a família de dinossauros se reuniu, {nome} recebeu uma folha dourada e guardou para sempre a lembrança daquela amizade."],
-  oceano: ["Uma concha encantada levou {nome} a um oceano de corais luminosos, onde uma baleia gentil esperava.", "Entre peixinhos coloridos, {nome} encontrou uma tartaruga que precisava voltar para casa.", "O reino do mar revelou uma pérola brilhante. {nome} descobriu que o verdadeiro tesouro era cuidar dos amigos."],
-  castelo: ["Uma carta dourada convidou {nome} para conhecer um castelo que flutuava entre as nuvens.", "Sobre uma ponte de luz, {nome} seguiu as estrelas e descobriu o caminho para o reino encantado.", "No salão dourado, o reino celebrou a coragem e a gentileza de {nome}. A magia daquela amizade voltou para casa junto com a criança."],
-};
 const stops=["Capa","Dedicatória","Cena 1","Cena 2","Cena 3","Contracapa"];
 export function MagicPreview({book,childName,dedication}:PreviewProps){
   const [spread,setSpread]=useState(0);
@@ -30,9 +24,10 @@ export function MagicPreview({book,childName,dedication}:PreviewProps){
   useEffect(()=>()=>{if(photoRef.current)URL.revokeObjectURL(photoRef.current);},[]);
   useEffect(()=>{if(!expanded)return;const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(false);if(e.key==="ArrowRight")setSpread(p=>Math.min(5,p+1));if(e.key==="ArrowLeft")setSpread(p=>Math.max(0,p-1));};window.addEventListener("keydown",key);const old=document.body.style.overflow;document.body.style.overflow="hidden";readerRef.current?.focus();return()=>{window.removeEventListener("keydown",key);document.body.style.overflow=old;};},[expanded]);
   const name=childName.trim()||"Seu pequeno";
-  const narrative=chapters[book.id]||chapters.castelo;
+  const narrative=storyPages[book.id]||storyPages.castelo;
+  const previewIndices=previewPageIndices[book.id]||previewPageIndices.castelo;
   const scene=spread>=2&&spread<=4;
-  const text=scene?narrative[spread-2].replaceAll("{nome}",name):"";
+  const chapter=scene?narrative[previewIndices[spread-2]]:null;
   const art=scene?sitePath("/images/cenas/"+book.id+"-"+(spread-1)+".svg"):sitePath(book.image);
   function clear(){if(photoRef.current)URL.revokeObjectURL(photoRef.current);photoRef.current="";setPhoto("");}
   function upload(file?:File){if(!file)return;if(!consent||!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>10485760){setError("Escolha uma foto autorizada PNG, JPEG ou WebP de até 10 MB.");return;}clear();photoRef.current=URL.createObjectURL(file);setPhoto(photoRef.current);setError("");setSpread(2);}
@@ -46,7 +41,7 @@ export function MagicPreview({book,childName,dedication}:PreviewProps){
         {!scene&&<div className="premium-cover-caption"><small>Meu Pequeno Herói</small><strong>{name}</strong><span>{book.coverSuffix}</span></div>}
         <span className="art-page-number">{spread+1} · {stops[spread]}</span></div>
         <div className="premium-paper"><div className="paper-corner top">❦</div><div className="paper-corner bottom">❦</div><div className="paper-heading">✦ &nbsp; {scene?"Capítulo "+(spread-1):stops[spread]} &nbsp; ✦</div>
-        {scene?<><h4>{["O começo da aventura","Um encontro especial","A magia da amizade"][spread-2]}</h4><p className="literary-copy">{text}</p></>:spread===1?<><h4>Para {name}</h4><p className="dedication-copy">{dedication.trim()||"Que cada página seja uma porta para um mundo de sonhos, carinho e imaginação."}</p></>:spread===5?<><h4>Até a próxima aventura!</h4><p>Uma história feita para guardar no coração. O livro completo é criado especialmente para {name}.</p></>:<><h4>{book.title}</h4><p>Uma aventura protagonizada por {name}, escrita para celebrar a imaginação e a coragem.</p></>}
+        {chapter?<><h4>{chapter.title}</h4><div className="literary-paragraphs">{chapter.paragraphs.map((paragraph,i)=><p key={i} className={i===0?"literary-copy":undefined}>{personalizeStory(paragraph,name)}</p>)}</div></>:spread===1?<><h4>Para {name}</h4><p className="dedication-copy">{dedication.trim()||"Que cada página seja uma porta para um mundo de sonhos, carinho e imaginação."}</p></>:spread===5?<><h4>Até a próxima aventura!</h4><p>Uma história feita para guardar no coração. O livro completo é criado especialmente para {name}.</p></>:<><h4>{book.title}</h4><p>Uma aventura protagonizada por {name}, escrita para celebrar a imaginação e a coragem.</p></>}
         <div className="paper-flourish">✧ ─ ❦ ─ ✧</div><small className="paper-page-number">{spread*2+2}</small></div>
       </div>
       <div className="reader-controls"><button type="button" disabled={spread===0} onClick={()=>setSpread(p=>p-1)}><ChevronLeft size={18}/> Anterior</button><span aria-live="polite">{stops[spread]} · {spread+1}/6</span><button type="button" disabled={spread===5} onClick={()=>setSpread(p=>p+1)}>Próxima <ChevronRight size={18}/></button></div>
