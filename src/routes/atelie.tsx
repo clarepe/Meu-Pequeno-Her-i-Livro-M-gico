@@ -1,3 +1,4 @@
+import { MagicPreview } from "@/components/magic-order";
 import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -91,7 +92,8 @@ function Atelier({demo}:{demo:boolean}){
       const canvas=document.createElement("canvas");canvas.width=1000;canvas.height=750;
       const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas indisponível.");
       const load=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
-      const bg=await load(sitePath(mode==="scene"?selected.previewImage:selected.image));
+      const pageMatch=prompt.match(/Página (\d+)/);const sceneNumber=pageMatch?((Number(pageMatch[1])-1)%3)+1:1;
+      const bg=await load(sitePath(mode==="scene"?"/images/cenas/"+selected.id+"-"+sceneNumber+".svg":selected.image));
       const scale=Math.max(1000/bg.width,750/bg.height);
       ctx.drawImage(bg,(1000-bg.width*scale)/2,(750-bg.height*scale)/2,bg.width*scale,bg.height*scale);
       if(mode==="scene"&&character){const img=await load(character.image);ctx.save();ctx.beginPath();ctx.ellipse(220,490,115,145,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,105,345,230,290);ctx.restore();}
@@ -182,6 +184,7 @@ function Atelier({demo}:{demo:boolean}){
         </section>
       </div>
     </div>
+    <div className="atelier-screen mx-auto mt-8 max-w-4xl"><MagicPreview book={catalog.find(b=>b.id===book)||catalog[0]!} childName={name} dedication="Uma história feita com carinho."/></div>
     <div className="atelier-print hidden">{pages.map((p,i)=><article className="atelier-page" key={i}>{p.art&&<img src={p.art.image} alt=""/>}<h2>{i===0?title:"Página "+(i+1)}</h2><p>{personalize(p.text)}</p>{p.art?.mode==="mock"&&<small>AMOSTRA — SIMULAÇÃO</small>}</article>)}</div>
   </div>;
 }
