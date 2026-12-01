@@ -1,3 +1,4 @@
+import { CinematicArt } from "@/components/cinematic-art";
 import { MagicPreview } from "@/components/magic-order";
 import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
@@ -87,10 +88,12 @@ function Atelier({demo}:{demo:boolean}){
       const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas indisponível.");
       const load=async(src:string)=>{const img=new Image();img.src=src;await img.decode();return img;};
       const pageMatch=prompt.match(/Página (\d+)/);const sceneNumber=pageMatch?((Number(pageMatch[1])-1)%3)+1:1;
-      const bg=await load(sitePath(mode==="scene"?"/images/cenas/"+selected.id+"-"+sceneNumber+".svg":selected.image));
+      const bg=await load(sitePath(mode==="scene"?"/images/cenas/"+selected.id+"-"+sceneNumber+".png":selected.image)).catch(()=>null);
+      ctx.fillStyle="#38274f";ctx.fillRect(0,0,1000,750);
+      if(bg){
       const scale=Math.max(1000/bg.width,750/bg.height);
       ctx.drawImage(bg,(1000-bg.width*scale)/2,(750-bg.height*scale)/2,bg.width*scale,bg.height*scale);
-      if(mode==="scene"&&character){const img=await load(character.image);ctx.save();ctx.beginPath();ctx.ellipse(220,490,115,145,0,0,Math.PI*2);ctx.clip();ctx.drawImage(img,105,345,230,290);ctx.restore();}
+      } else {ctx.fillStyle="#f8e5b9";ctx.font="32px sans-serif";ctx.textAlign="center";ctx.fillText("Arte 3D em preparação",500,375);ctx.textAlign="left";}
       ctx.fillStyle="#452b66";ctx.fillRect(0,0,1000,58);ctx.fillStyle="#fff";ctx.font="bold 24px sans-serif";ctx.fillText("DEMONSTRAÇÃO LOCAL — "+(mode==="scene"?"Cena":"Personagem"),24,38);
       return {image:canvas.toDataURL("image/webp",.85),mode:"mock"};
     }
@@ -102,7 +105,8 @@ function Atelier({demo}:{demo:boolean}){
     });
     if(error)throw new Error("A Edge Function não respondeu: "+error.message);
     if(!data?.success||!["mock","live"].includes(data.mode)||typeof data.image!=="string"||!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(data.image))throw new Error(data?.error||"Resposta inválida.");
-    return {image:await raster(data.image,mode==="character"),mode:data.mode};
+    if(data.mode!=="live")throw new Error("Geração cinematográfica real indisponível. Use a demonstração local apenas para testar.");
+    return {image:mode==="scene"?data.image:await raster(data.image,true),mode:"live"};
   }
   async function upload(file:File|undefined){
     if(!file||demo)return;
@@ -148,7 +152,7 @@ function Atelier({demo}:{demo:boolean}){
           <h2 className="font-display text-xl font-bold">Personagem</h2>
           <label className="block">História<select className={field} disabled={busy} value={book} onChange={e=>{setBook(e.target.value);setPages(makePages(e.target.value));setIndex(0);setCharacter(null);setApproved(false);}}>{catalog.map(b=><option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
           <label className="block">Nome<input className={field} value={name} disabled={busy||demo} maxLength={60} onChange={e=>{setName(e.target.value);setPages(p=>p.map(x=>({...x,approved:false})));}}/></label>
-          <label className="block">Estilo<select className={field} value={style} disabled={busy} onChange={e=>{setStyle(e.target.value);setApproved(false);}}><option>Animação 3D cinematográfica</option><option>Aquarela infantil</option><option>Pintura digital</option></select></label>
+          <label className="block">Estilo<select className={field} value={style} disabled={busy} onChange={e=>{setStyle(e.target.value);setApproved(false);}}><option>Animação 3D cinematográfica</option></select></label>
           {!demo&&<label className="block">Foto de referência<input className="block w-full text-sm" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e=>{void upload(e.target.files?.[0]);e.target.value="";}}/></label>}
           {photo&&<img src={photo} alt="Referência" className="mx-auto max-h-32 rounded-xl"/>}
           <button className={button+" w-full"} disabled={(!photo&&!demo&&!local)||busy} onClick={()=>void generateCharacter()}>Gerar personagem</button>
@@ -158,7 +162,7 @@ function Atelier({demo}:{demo:boolean}){
           <h2 className="mb-4 text-center font-display text-2xl font-bold">{title}</h2>
           <div className="flex items-center justify-between gap-2"><button disabled={busy||index===0} onClick={()=>setIndex(i=>i-1)}>← Anterior</button><strong>{index+1}/10</strong><button disabled={busy||index===9} onClick={()=>setIndex(i=>i+1)}>Próxima →</button></div>
           <article className="mt-4 overflow-hidden rounded-2xl border-2 border-primary/30 bg-background">
-            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><img className="aspect-[4/3] w-full object-contain" src={sitePath(catalog.find(b=>b.id===book)?.previewImage || "/images/previa-castelo.svg")} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
+            {pages[index].art?<img className="aspect-[4/3] w-full object-contain" src={pages[index].art!.image} alt={"Ilustração da página "+(index+1)}/>:<figure className="relative"><CinematicArt className="aspect-[4/3] w-full object-contain" src={sitePath("/images/cenas/"+book+"-"+((index%3)+1)+".png")} alt="Referência artística do tema"/><figcaption className="bg-muted p-2 text-center text-xs text-muted-foreground">Referência do tema — gere a cena personalizada desta página</figcaption></figure>}
             <p className="whitespace-pre-line p-5 text-left font-serif text-base leading-relaxed">{personalize(pages[index].text)}</p>
           </article>
           <div className="mt-4 grid grid-cols-5 gap-2">{pages.map((p,i)=><button key={i} disabled={busy} onClick={()=>setIndex(i)} className={"overflow-hidden rounded-lg border p-1 text-xs "+(i===index?"ring-2 ring-primary":"")} >{p.art&&<img src={p.art.image} alt="" className="aspect-[4/3] w-full object-contain"/>}{i+1} · {p.approved?"✓":p.art?"Revisar":"Pendente"}</button>)}</div>

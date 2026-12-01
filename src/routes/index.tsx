@@ -1,3 +1,4 @@
+import { CinematicArt } from "@/components/cinematic-art";
 import { MagicPreview, MagicCheckout } from "@/components/magic-order";
 import { sitePath } from "@/lib/site-path";
 import { createFileRoute } from "@tanstack/react-router";
@@ -228,8 +229,8 @@ function Hero() {
             </div>
           </div>
           <div className="storybook-shadow overflow-hidden rounded-[2rem] border-8 border-card bg-card lg:rotate-1">
-            <img
-              src={sitePath("/images/hero-leitura-magica.svg")}
+            <CinematicArt
+              src={sitePath("/images/hero-leitura-magica.png")}
               alt="Menina lendo um livro mágico cercada por animais e estrelas"
               className="aspect-[4/3] w-full object-cover"
               fetchPriority="high"
@@ -254,7 +255,7 @@ function BookCard({ book, onChoose }: { book: Book; onChoose: (id: string) => vo
   return (
     <article className="group overflow-hidden rounded-3xl border border-border/80 bg-background transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lifted">
       <div className="relative overflow-hidden">
-        <img
+        <CinematicArt
           src={sitePath(book.image)}
           alt={book.imageAlt}
           className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
@@ -356,7 +357,7 @@ function HowItWorks() {
 }
 
 function CinemaMagic() {
-  return <section className="cinema-magic" aria-labelledby="cinema-title"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="mx-auto max-w-3xl text-center"><p className="text-xs font-extrabold uppercase tracking-widest text-gold">Da lembrança à aventura</p><h2 id="cinema-title" className="mt-3 font-display text-4xl font-bold sm:text-5xl">Como funciona a mágica</h2><p className="mt-4 text-lg">Da foto do seu filho para uma cena de cinema. Cada detalhe é pensado para celebrar a identidade, a imaginação e a coragem da criança.</p></div><div className="mt-10 grid gap-5 md:grid-cols-3">{[{title:"01 · Uma referência especial",image:"/images/livro-espaco.svg",text:"Envie uma foto autorizada após combinar o pedido. O rosto, o cabelo e os traços da criança orientam a criação."},{title:"02 · O personagem ganha vida",image:"/images/previa-espaco.svg",text:"A direção de arte busca um personagem 3D expressivo, roupa temática, iluminação suave e continuidade visual."},{title:"03 · Uma aventura de cinema",image:"/images/cenas/espaco-3.svg",text:"A criança participa da ação em cenários ricos, com história personalizada e revisão de cada página no ateliê."}].map(step=><article key={step.title} className="cinema-step"><img src={sitePath(step.image)} alt="Ilustração conceitual do universo do livro" loading="lazy"/><div className="p-5"><h3 className="font-display text-xl font-bold">{step.title}</h3><p className="mt-3 text-sm leading-relaxed">{step.text}</p></div></article>)}</div><p className="mx-auto mt-6 max-w-2xl text-center text-xs opacity-80">As imagens acima são amostras vetoriais de direção artística, não resultados de transformação 3D por IA. A geração real depende da configuração do serviço e da aprovação do personagem.</p><div className="mt-7 text-center"><a href="#personalizar" className="inline-flex rounded-full bg-gold px-6 py-3 font-extrabold text-secondary">Personalizar minha história</a></div></div></section>;
+  return <section className="cinema-magic" aria-labelledby="cinema-title"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="mx-auto max-w-3xl text-center"><p className="text-xs font-extrabold uppercase tracking-widest text-gold">Da lembrança à aventura</p><h2 id="cinema-title" className="mt-3 font-display text-4xl font-bold sm:text-5xl">Como funciona a mágica</h2><p className="mt-4 text-lg">Da foto do seu filho para uma cena de cinema. Cada detalhe é pensado para celebrar a identidade, a imaginação e a coragem da criança.</p></div><div className="mt-10 grid gap-5 md:grid-cols-3">{[{title:"01 · Uma referência especial",image:"/images/livro-espaco.png",text:"Envie uma foto autorizada após combinar o pedido. O rosto, o cabelo e os traços da criança orientam a criação."},{title:"02 · O personagem ganha vida",image:"/images/cenas/espaco-1.png",text:"A direção de arte busca um personagem 3D expressivo, roupa temática, iluminação suave e continuidade visual."},{title:"03 · Uma aventura de cinema",image:"/images/cenas/espaco-3.png",text:"A criança participa da ação em cenários ricos, com história personalizada e revisão de cada página no ateliê."}].map(step=><article key={step.title} className="cinema-step"><CinematicArt src={sitePath(step.image)} alt="Ilustração conceitual do universo do livro" loading="lazy"/><div className="p-5"><h3 className="font-display text-xl font-bold">{step.title}</h3><p className="mt-3 text-sm leading-relaxed">{step.text}</p></div></article>)}</div><p className="mx-auto mt-6 max-w-2xl text-center text-xs opacity-80">As artes disponíveis são referências cinematográficas ilustrativas. As cenas em preparação serão identificadas, sem substituir por desenhos vetoriais. A personalização final depende da geração real e da revisão de todas as páginas.</p><div className="mt-7 text-center"><a href="#personalizar" className="inline-flex rounded-full bg-gold px-6 py-3 font-extrabold text-secondary">Personalizar minha história</a></div></div></section>;
 }
 
 function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onSelect: (id: string) => void }) {
@@ -437,7 +438,7 @@ function PersonalizationForm({ selectedId, onSelect }: { selectedId: string; onS
                       onChange={() => onSelect(book.id)}
                       className="sr-only"
                     />
-                    <img src={sitePath(book.image)} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
+                    <CinematicArt src={sitePath(book.image)} alt="" className="size-14 rounded-xl object-cover sm:aspect-video sm:w-full" />
                     <span className="text-sm font-extrabold leading-snug text-secondary">{book.title}</span>
                     {selectedId === book.id && (
                       <span className="absolute right-2 top-2 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">

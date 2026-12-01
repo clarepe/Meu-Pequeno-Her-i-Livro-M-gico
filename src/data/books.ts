@@ -18,9 +18,9 @@ export const books: Book[] = [
     coverSuffix: "além das estrelas",
     description: "Uma viagem espacial sobre coragem, amizade e descobertas.",
     ageRange: "3 a 8 anos",
-    image: "/images/livro-espaco.svg",
+    image: "/images/livro-espaco.png",
     imageAlt: "Jovem astronauta em um mundo estrelado, ao lado de um foguete",
-    previewImage: "/images/previa-espaco.svg",
+    previewImage: "/images/cenas/espaco-1.png",
   },
   {
     id: "dinossauros",
@@ -28,9 +28,9 @@ export const books: Book[] = [
     coverSuffix: "no vale dos dinossauros",
     description: "Uma expedição encantadora com um dinossauro muito especial.",
     ageRange: "2 a 7 anos",
-    image: "/images/livro-dinossauros.svg",
+    image: "/images/livro-dinossauros.png",
     imageAlt: "Jovem explorador ao lado de um dinossauro verde",
-    previewImage: "/images/previa-dinossauros.svg",
+    previewImage: "/images/cenas/dinossauros-1.png",
   },
   {
     id: "oceano",
@@ -38,9 +38,9 @@ export const books: Book[] = [
     coverSuffix: "no reino do oceano",
     description: "Um passeio pelo mar para aprender sobre afeto e imaginação.",
     ageRange: "3 a 8 anos",
-    image: "/images/livro-oceano.svg",
+    image: "/images/livro-oceano.png",
     imageAlt: "Jovem aventureiro ao lado de uma baleia em um reino submarino",
-    previewImage: "/images/previa-oceano.svg",
+    previewImage: "/images/cenas/oceano-1.png",
   },
   {
     id: "castelo",
@@ -48,9 +48,9 @@ export const books: Book[] = [
     coverSuffix: "no castelo das nuvens",
     description: "Uma aventura encantada sobre amizade, coragem e gentileza.",
     ageRange: "3 a 8 anos",
-    image: "/images/livro-castelo.svg",
+    image: "/images/livro-castelo.png",
     imageAlt: "Pequeno príncipe diante de um castelo encantado",
-    previewImage: "/images/previa-castelo.svg",
+    previewImage: "/images/cenas/castelo-1.png",
   },
 ];
 
